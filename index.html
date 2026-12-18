@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Шрифт Гинеля — Шифр</title>
+    <style>
+        body {
+            margin: 0; padding: 0; background: #0a0a0f; color: #ecf0f1;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden;
+        }
+        .background-code {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            font-family: monospace; font-size: 14px; line-height: 1.4;
+            color: rgba(46, 204, 113, 0.12); word-wrap: break-word;
+            padding: 20px; box-sizing: border-box; z-index: 0;
+            pointer-events: none; user-select: none; letter-spacing: 2px;
+        }
+        .container {
+            position: relative; z-index: 10;
+            background: rgba(20, 20, 30, 0.95); backdrop-filter: blur(5px);
+            padding: 25px; border-radius: 18px;
+            box-shadow: 0 0 40px rgba(46, 204, 113, 0.15), 0 10px 30px rgba(0,0,0,0.7);
+            width: 90%; max-width: 650px;
+            border: 1px solid rgba(46, 204, 113, 0.3);
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            text-align: center; color: #2ecc71; font-size: 26px;
+            margin-top: 0; letter-spacing: 3px;
+            text-shadow: 0 0 15px rgba(46, 204, 113, 0.5);
+        }
+        .subtitle {
+            text-align: center; color: #81c784; font-size: 13px;
+            margin-bottom: 15px; font-style: italic;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            background: rgba(46, 204, 113, 0.15);
+            border: 1px solid rgba(46, 204, 113, 0.4);
+            color: #81c784;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            text-transform: uppercase;
+            font-size: 14px;
+        }
+        .tab-btn.active {
+            background: #2ecc71;
+            color: #000;
+        }
+        .tab-btn:hover {
+            background: #27ae60;
+            color: #fff;
+        }
+        .tab-content {
+            display: none;
+            flex: 1;
+            overflow-y: auto;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        textarea {
+            width: 100%; height: 110px; background: rgba(0, 0, 0, 0.6);
+            color: #2ecc71; border: 1px solid rgba(46, 204, 113, 0.4);
+            border-radius: 10px; padding: 12px; font-size: 15px;
+            font-family: 'Courier New', monospace; resize: vertical;
+            box-sizing: border-box; margin-bottom: 15px; outline: none;
+        }
+        textarea:focus { border-color: #2ecc71; box-shadow: 0 0 10px rgba(46, 204, 113, 0.3); }
+        .btn-group { display: flex; gap: 10px; }
+        button {
+            flex: 1; padding: 12px; border: none; border-radius: 8px;
+            font-size: 15px; font-weight: bold; cursor: pointer;
+            text-transform: uppercase; transition: 0.2s;
+        }
+        .btn-encode { background: #2ecc71; color: #000; }
+        .btn-encode:hover { background: #27ae60; }
+        .btn-decode { background: #3498db; color: #fff; }
+        .btn-decode:hover { background: #2980b9; }
+        .btn-clear { background: #e74c3c; color: #fff; }
+        .btn-clear:hover { background: #c0392b; }
+        .rules {
+            margin-top: 15px; padding-top: 12px;
+            border-top: 1px solid rgba(46, 204, 113, 0.2);
+            font-size: 12px; color: #aaa; text-align: center;
+        }
+        .rules b { color: #2ecc71; }
+        .footer { text-align: center; font-size: 11px; color: #555; margin-top: 10px; }
+        .dict-section { margin-bottom: 20px; }
+        .dict-section h3 {
+            color: #2ecc71; font-size: 16px;
+            border-bottom: 1px solid rgba(46, 204, 113, 0.3);
+            padding-bottom: 5px; margin-bottom: 10px;
+        }
+        .dict-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 8px;
+        }
+        .dict-item {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(46, 204, 113, 0.2);
+            border-radius: 6px; padding: 6px 10px;
+            display: flex; justify-content: space-between;
+            align-items: center; font-family: monospace;
+        }
+        .dict-letter { font-size: 18px; font-weight: bold; color: #ecf0f1; }
+        .dict-code { font-size: 14px; color: #2ecc71; }
+    </style>
+</head>
+<body>
+
+<div class="background-code" id="bgCode"></div>
+
+<div class="container">
+    <h1>🔐 ШРИФТ ГИНЕЛЯ</h1>
+    <div class="subtitle">Тайный код, который знают только избранные...</div>
+
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('cipher', this)">Шифр</button>
+        <button class="tab-btn" onclick="switchTab('dict', this)">Словарь</button>
+    </div>
+
+    <div class="tab-content active" id="tab-cipher">
+        <textarea id="input" placeholder="Введи текст для шифровки или код для расшифровки..."></textarea>
+        <textarea id="output" placeholder="Результат..." readonly></textarea>
+
+        <div class="btn-group">
+            <button class="btn-encode" onclick="encode()">Зашифровать</button>
+            <button class="btn-decode" onclick="decode()">Расшифровать</button>
+        </div>
+        <div class="btn-group" style="margin-top: 10px;">
+            <button class="btn-clear" onclick="clearAll()">Очистить</button>
+        </div>
+
+        <div class="rules">
+            <b>:</b> разделитель &nbsp;|&nbsp; <b>*</b> конец слова &nbsp;|&nbsp; <b>;</b> заглавная &nbsp;|&nbsp; <b>№</b> англ. слово
+        </div>
+    </div>
+
+    <div class="tab-content" id="tab-dict">
+        <div class="dict-section">
+            <h3>Русский алфавит</h3>
+            <div class="dict-grid" id="ruDict"></div>
+        </div>
+        <div class="dict-section">
+            <h3>Английский алфавит</h3>
+            <div class="dict-grid" id="enDict"></div>
+        </div>
+        <div class="dict-section">
+            <h3>Правила</h3>
+            <ul style="color: #aaa; font-size: 13px; line-height: 1.6;">
+                <li><b style="color:#2ecc71">:</b> разделитель между буквами</li>
+                <li><b style="color:#2ecc71">*</b> конец слова</li>
+                <li><b style="color:#2ecc71">;</b> заглавная буква</li>
+                <li><b style="color:#2ecc71">{}</b> числа</li>
+                <li><b style="color:#2ecc71">№</b> после * — слово на английском</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer">© Шрифт Гинеля — авторский шифр А. П. Любичева</div>
+</div>
+
+<script>
+    const ruMap = {
+        'а': '4', 'б': '6', 'в': '6_', 'г': '6-', 'д': '2/2', 'е': '3', 'ё': '.3.',
+        'ж': '7\\7', 'з': '-3', 'и': '-4-', 'й': '-4-_', 'к': '3+', 'л': '7\\',
+        'м': '7\\7\\', 'н': '5-5', 'о': '0', 'п': '17', 'р': '9\\', 'с': '6--',
+        'т': '1-', 'у': '\\1', 'ф': '0\\0', 'х': '-8-', 'ц': '4,', 'ч': '=4',
+        'ш': '1_1_1', 'щ': '1_1_1,', 'ъ': '--6', 'ы': '61', 'ь': '+6+',
+        'э': '+3+', 'ю': '1-0', 'я': '9]'
+    };
+
+    const enMap = {
+        'a': '4', 'b': '6_', 'c': '6--', 'd': '|)', 'e': '3', 'f': '1-_',
+        'g': '6', 'h': '\\-\\', 'i': '1', 'j': '_1', 'k': '3+', 'l': '1_',
+        'm': '1\\1/1', 'n': '1\\1', 'o': '0', 'p': '9\\', 'q': '0_',
+        'r': '9\\\\', 's': '5', 't': '-1-', 'u': '-_-', 'v': '\\/', 'w': '\\/\\/',
+        'x': '7-+-', 'y': '\\1/', 'z': '-/_'
+    };
+
+    const ruDecode = {};
+    Object.keys(ruMap).forEach(k => { ruDecode[ruMap[k]] = k; });
+
+    const enDecode = {};
+    Object.keys(enMap).forEach(k => { enDecode[enMap[k]] = k; });
+
+    const longMessage = "1_1_1;:9\\:-4-:0\\0:1-* 6-;:-4-:5-5:3:7\\:9]* — 3:1-:0* 5:3* 17:9\\:0--:1-:0* 6--:7\\:0-8-:0* 6_:0* :2/2:7\\:9]:* 1_1_1;:3:2/2:3:6_:9\\* 0:6-:9\\:0:5-5:0:6-* 3:6-:0* 1_:4:1-:3:6--:1-:0:7\\:3:7\\:3* 5:3:2/2:3* 3:5-5:3:6-:3:5-5:0:6-* 3:3:1-:0* 5:1-:3:5-5:3:6-:3:5-5:0:6-* 5:1-:3:5-5:3:6-:3:5-5:0:6-* 6--:7\\:3:2/2:1-:0* 3:3:1-:0* 6_:0:0-6-:6-:1-:0* 4:5-5:3* 5:1-:3:5-5:3:6-:3:5-5:0:6-* 6-:9\\:0:2/2:1-:3* 3:3:1-:0* 6_:0:6-:0:5-5:3* 5:1-:3:5-5:3:6-:3:5-5:0:6-* 9:4:5-5:6-:7\\:0* 6--:7\\:3:2/2:1-:0* 6_:0* 6_:0:0-6-:6-:1-:0* 6--:7\\:0-8-:0* 6_:0* 3:5-5:3:6-:3:5-5:0:6-* 6--:7\\:3:2/2:1-:0* 1_1_1;:3:2/2:3:6_:9\\* 0:6-:9\\:0:5-5:0:6-* 5:1-:3:5-5:3:6-:3:5-5:0:6-* 0-8-:9\\:4:5-5:1-:0:6-* 6--:7\\:0:2/2:1-:3* 5:3:3:2/2:3:5-5:6-:3* 6--:7\\:0:6-* 3:5-5:3:6-:3:5-5:0:6-* 4:5-5:0:6-* 5:1-:3:5-5:3:6-:3:5-5:0:6-*";
+
+    document.getElementById('bgCode').innerText = longMessage;
+
+    function populateDict() {
+        const ruDict = document.getElementById('ruDict');
+        Object.keys(ruMap).forEach(letter => {
+            const item = document.createElement('div');
+            item.className = 'dict-item';
+            item.innerHTML = `<span class="dict-letter">${letter.toUpperCase()}</span> <span class="dict-code">${ruMap[letter]}</span>`;
+            ruDict.appendChild(item);
+        });
+
+        const enDict = document.getElementById('enDict');
+        Object.keys(enMap).forEach(letter => {
+            const item = document.createElement('div');
+            item.className = 'dict-item';
+            item.innerHTML = `<span class="dict-letter">${letter.toUpperCase()}</span> <span class="dict-code">${enMap[letter]}</span>`;
+            enDict.appendChild(item);
+        });
+    }
+
+    function switchTab(tabName, btn) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        btn.classList.add('active');
+    }
+
+    function encode() {
+        let text = document.getElementById('input').value.trim();
+        let result = '';
+        let words = text.split(/\s+/).filter(w => w.length > 0);
+
+        words.forEach((word) => {
+            let encodedParts = [];
+            let hasEnglish = false;
+            let hasRussian = false;
+
+            for (let i = 0; i < word.length; i++) {
+                let char = word[i];
+                let lowerChar = char.toLowerCase();
+                let isUpper = char !== lowerChar;
+
+                if (/[.,!?;:\-–—()"']/.test(char)) {
+                    encodedParts.push(char);
+                } else if (/\d/.test(char)) {
+                    encodedParts.push(`{${char}}`);
+                } else if (ruMap[lowerChar]) {
+                    hasRussian = true;
+                    encodedParts.push(ruMap[lowerChar] + (isUpper ? ';' : ''));
+                } else if (enMap[lowerChar]) {
+                    hasEnglish = true;
+                    encodedParts.push(enMap[lowerChar] + (isUpper ? ';' : ''));
+                } else {
+                    encodedParts.push(char);
+                }
+            }
+
+            // Если слово целиком английское — ставим № после *
+            if (hasEnglish && !hasRussian) {
+                result += encodedParts.join(':') + '*№ ';
+            } else {
+                result += encodedParts.join(':') + '* ';
+            }
+        });
+
+        document.getElementById('output').value = result.trim();
+    }
+
+    function decode() {
+        let text = document.getElementById('input').value.replace(/[\s\n\r\t]+/g, '');
+        if (!text) return;
+
+        let result = '';
+        let words = text.split('*');
+
+        words.forEach((word) => {
+            if (!word) return;
+
+            let isEnglishWord = false;
+            if (word.endsWith('№')) {
+                isEnglishWord = true;
+                word = word.slice(0, -1);
+            }
+
+            let parts = word.split(':');
+            let decodedWord = '';
+
+            parts.forEach(part => {
+                if (!part) return;
+
+                part = part.trim();
+                let isUpper = part.endsWith(';');
+                let cleanPart = isUpper ? part.slice(0, -1) : part;
+
+                if (cleanPart === '6-') {
+                    decodedWord += isUpper ? 'Г' : 'г';
+                    return;
+                }
+                if (cleanPart === '9]') {
+                    decodedWord += isUpper ? 'Я' : 'я';
+                    return;
+                }
+
+                if (/^[.,!?;:\-–—()"']+$/.test(cleanPart)) {
+                    decodedWord += cleanPart;
+                    return;
+                }
+
+                if (cleanPart.startsWith('{') && cleanPart.endsWith('}')) {
+                    decodedWord += cleanPart.slice(1, -1);
+                    return;
+                }
+
+                // Если слово английское — ищем в enDecode, иначе в ruDecode
+                if (isEnglishWord && enDecode[cleanPart]) {
+                    decodedWord += isUpper ? enDecode[cleanPart].toUpperCase() : enDecode[cleanPart];
+                } else if (ruDecode[cleanPart]) {
+                    decodedWord += isUpper ? ruDecode[cleanPart].toUpperCase() : ruDecode[cleanPart];
+                } else if (enDecode[cleanPart]) {
+                    decodedWord += isUpper ? enDecode[cleanPart].toUpperCase() : enDecode[cleanPart];
+                } else {
+                    decodedWord += cleanPart;
+                }
+            });
+            result += decodedWord + ' ';
+        });
+
+        document.getElementById('output').value = result.trim();
+    }
+
+    function clearAll() {
+        document.getElementById('input').value = '';
+        document.getElementById('output').value = '';
+    }
+
+    populateDict();
+</script>
+
+</body>
+</html>
